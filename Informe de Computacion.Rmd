@@ -152,6 +152,7 @@ El procesamiento y análisis se realiza mediante el lenguaje R y el entorno RStu
 - **dplyr:** para la manipulación, filtrado, agrupación y resumen de los datos.
 - **ggplot2:** para la construcción de gráficos de series temporales, diagramas de barras y visualizaciones comparativas.
 - **knitr:** para la integración del código, los resultados y el texto en un documento reproducible.
+- **readxl:** importar y leer archivos de Excel en forma de un marco de datos.
 
 El análisis se estructura en tres niveles:
 
