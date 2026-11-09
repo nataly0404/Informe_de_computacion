@@ -1795,6 +1795,126 @@ variables.</p></li>
 <div id="capítulo-3-marco-metodológico" class="section level1" number="5">
 <h1><span class="header-section-number">5</span> Capítulo 3: Marco
 Metodológico</h1>
+<div id="enfoque-de-la-investigación" class="section level2" number="5.1">
+<h2><span class="header-section-number">5.1</span> Enfoque de la
+Investigación</h2>
+<p>La presente investigación se desarrolla bajo un enfoque cuantitativo,
+en tanto se fundamenta en la recolección, organización y análisis de
+datos numéricos provenientes de fuentes oficiales (tasas de inflación
+del BCV y cotizaciones diarias de la tasa de cambio Bs/USD). A partir de
+estos datos se busca medir la magnitud de la devaluación, describir el
+comportamiento de los precios al consumidor y establecer comparaciones
+entre los subperíodos 2024, 2025 y 2026, así como evaluar el efecto de
+los eventos coyunturales sobre la volatilidad cambiaria.</p>
+</div>
+<div id="tipo-y-diseño-de-la-investigación" class="section level2" number="5.2">
+<h2><span class="header-section-number">5.2</span> Tipo y Diseño de la
+Investigación</h2>
+<p>El estudio corresponde a una investigación de tipo descriptivo, pues
+su propósito es caracterizar la evolución de la inflación y la
+devaluación en Venezuela durante el trienio 2024-2026, identificando sus
+tendencias, magnitudes y variaciones. Asimismo, adquiere un carácter
+comparativo, al contrastar el comportamiento de las variables entre los
+distintos años y antes/después de los choques coyunturales
+señalados.</p>
+<p>El diseño es no experimental, longitudinal y retrospectivo:</p>
+<ul>
+<li><strong>No experimental:</strong> no se manipulan las variables; se
+observan tal como se presentan en la realidad económica.</li>
+<li><strong>Longitudinal:</strong> se analiza la evolución de las
+variables a lo largo de varios períodos (meses y días), lo que permite
+observar tendencias y cambios en el tiempo.</li>
+<li><strong>Retrospectivo:</strong> los datos corresponden a hechos ya
+ocurridos durante el período 2024-2026.</li>
+</ul>
+</div>
+<div id="población-y-muestra" class="section level2" number="5.3">
+<h2><span class="header-section-number">5.3</span> Población y
+Muestra</h2>
+<p><strong>Población:</strong> el conjunto de registros mensuales de
+inflación publicados por el BCV y las cotizaciones diarias de la tasa de
+cambio oficial (Bs/USD) correspondientes al período 2024-2026.</p>
+<p><strong>Muestra:</strong> se trabaja con la totalidad de los
+registros disponibles para el período de estudio (muestreo censal), dada
+la factibilidad de acceso a las series y el interés de analizar la
+evolución completa. En caso de existir vacíos de información en algún
+mes o día específico, se aplicará un criterio de exclusión documentado
+en el apéndice, sin recurrir a imputaciones que distorsionen las
+tendencias.</p>
+</div>
+<div id="técnicas-e-instrumentos-de-recolección-de-datos" class="section level2" number="5.4">
+<h2><span class="header-section-number">5.4</span> Técnicas e
+Instrumentos de Recolección de Datos</h2>
+<p>La técnica empleada es la revisión documental y el análisis de
+fuentes secundarias oficiales. Los instrumentos de recolección son:</p>
+<ul>
+<li>Fichas de registro de datos (hojas de cálculo en formato .csv o
+.xlsx) donde se transcriben las series de inflación mensual/anual y las
+tasas de cambio diarias.</li>
+<li>Matriz de eventos coyunturales, que registra la fecha, naturaleza y
+descripción de los choques (3 de enero y 24 de junio de 2026) para su
+posterior contrastación con el comportamiento de las variables.</li>
+</ul>
+<p>Las fuentes principales son:</p>
+<ul>
+<li>Banco Central de Venezuela (BCV): índices de precios al consumidor y
+tipos de cambio oficiales.</li>
+<li>Organismos internacionales (FMI, CEPAL, Observatorio Venezolano de
+Finanzas, entre otros) para las proyecciones.</li>
+<li>Registros periodísticos e institucionales para la documentación de
+los eventos coyunturales.</li>
+</ul>
+</div>
+<div id="procedimiento" class="section level2" number="5.5">
+<h2><span class="header-section-number">5.5</span> Procedimiento</h2>
+<p>El desarrollo metodológico se organiza en las siguientes fases:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Recolección:</strong> descarga y transcripción de las series
+de inflación y de tasa de cambio.</li>
+<li><strong>Depuración:</strong> revisión de valores atípicos, vacíos y
+consistencia de unidades (porcentajes, Bs/USD).</li>
+<li><strong>Organización:</strong> estructuración de los datos en tablas
+compatibles con R (data frames).</li>
+<li><strong>Análisis descriptivo:</strong> cálculo de medidas de
+tendencia central, dispersión y variación porcentual (mensual, anual y
+diaria).</li>
+<li><strong>Visualización:</strong> elaboración de gráficos de líneas,
+barras y series temporales para observar tendencias y quiebres asociados
+a los eventos coyunturales.</li>
+<li><strong>Interpretación:</strong> contrastación de los resultados con
+las bases teóricas (PPA, pass-through y expectativas) y con los
+objetivos planteados.</li>
+</ol>
+</div>
+<div id="técnicas-de-análisis-de-datos" class="section level2" number="5.6">
+<h2><span class="header-section-number">5.6</span> Técnicas de Análisis
+de Datos</h2>
+<p>El procesamiento y análisis se realiza mediante el lenguaje R y el
+entorno RStudio, empleando R Markdown para garantizar la replicabilidad
+del informe. Las librerías utilizadas son:</p>
+<ul>
+<li><strong>dplyr:</strong> para la manipulación, filtrado, agrupación y
+resumen de los datos.</li>
+<li><strong>ggplot2:</strong> para la construcción de gráficos de series
+temporales, diagramas de barras y visualizaciones comparativas.</li>
+<li><strong>knitr:</strong> para la integración del código, los
+resultados y el texto en un documento reproducible.</li>
+</ul>
+<p>El análisis se estructura en tres niveles:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Análisis descriptivo univariado:</strong> medidas de
+tendencia central (media, mediana), dispersión (desviación estándar,
+rango) y tasas de variación de la inflación y del tipo de cambio.</li>
+<li><strong>Análisis comparativo:</strong> contraste entre subperíodos
+(2024 vs. 2025 vs. 2026) y entre momentos previos y posteriores a los
+eventos del 3 de enero y el 24 de junio de 2026, mediante variaciones
+porcentuales y promedios móviles.</li>
+<li><strong>Análisis de relación:</strong> estimación de la correlación
+entre la devaluación del bolívar y la inflación, así como representación
+gráfica conjunta de ambas series para observar su comportamiento
+sincrónico.</li>
+</ol>
+</div>
 </div>
 <div id="capítulo-4-análisis-de-resultados" class="section level1" number="6">
 <h1><span class="header-section-number">6</span> Capítulo 4: Análisis de
