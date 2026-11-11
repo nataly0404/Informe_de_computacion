@@ -257,6 +257,225 @@ ggplot(datos_comparativos, aes(x = Mes)) +
 ```
 
 
+## Tipo de Cambio trimestral en el año 2024
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+# 1. URLs de los 4 trimestres de 2024
+urls <- c(
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_I.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_II.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_III.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_IV.xls"
+)
+
+# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
+procesar_trimestre <- function(url) {
+  tmp <- tempfile(fileext = ".xls")
+  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
+  
+  # Obtener los nombres de todas las hojas (cada hoja es un día)
+  hojas <- excel_sheets(tmp)
+  
+  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
+  datos_trimestre <- map_df(hojas, function(h) {
+    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
+    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
+    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
+    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
+    
+    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
+    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
+    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 27/03/2024" -> "27/03/2024")
+    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
+    
+    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
+  })
+  
+  return(datos_trimestre)
+}
+
+# 2. Consolidar los 4 trimestres en un solo data frame
+df_anual_2024 <- map_df(urls, procesar_trimestre)
+
+# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
+df_grafico <- df_anual_2024 %>%
+  mutate(
+    Trimestre = quarter(Fecha, with_year = TRUE),
+    # Limpiamos y convertimos a numérico por si hay comas
+    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
+  ) %>%
+  group_by(Trimestre, Moneda) %>%
+  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
+  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
+  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
+
+# 4. Crear el gráfico de barras trimestral con ggplot2
+ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
+  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
+  labs(
+    title = "Promedio Trimestral del Tipo de Cambio Oficial (2024)",
+    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
+    x = "Trimestre del Año 2024",
+    y = "Tasa Promedio de Venta (Bs.)",
+    fill = "Divisa"
+  ) +
+  theme_minimal(base_size = 12) +
+  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+
+## Tipo de Cambio trimestral en el año 2025
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+# 1. URLs de los 4 trimestres de 2025
+urls <- c(
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_I.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_II.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_III.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_IV.xls"
+)
+
+# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
+procesar_trimestre <- function(url) {
+  tmp <- tempfile(fileext = ".xls")
+  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
+  
+  # Obtener los nombres de todas las hojas (cada hoja es un día)
+  hojas <- excel_sheets(tmp)
+  
+  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
+  datos_trimestre <- map_df(hojas, function(h) {
+    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
+    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
+    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
+    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
+    
+    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
+    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
+    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 31/03/2025" -> "31/03/2025")
+    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
+    
+    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
+  })
+  
+  return(datos_trimestre)
+}
+
+# 2. Consolidar los 4 trimestres en un solo data frame
+df_anual_2025 <- map_df(urls, procesar_trimestre)
+
+# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
+df_grafico <- df_anual_2025 %>%
+  mutate(
+    Trimestre = quarter(Fecha, with_year = TRUE),
+    # Limpiamos y convertimos a numérico por si hay comas
+    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
+  ) %>%
+  group_by(Trimestre, Moneda) %>%
+  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
+  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
+  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
+
+# 4. Crear el gráfico de barras trimestral con ggplot2
+ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
+  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
+  labs(
+    title = "Promedio Trimestral del Tipo de Cambio Oficial (2025)",
+    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
+    x = "Trimestre del Año 2025",
+    y = "Tasa Promedio de Venta (Bs.)",
+    fill = "Divisa"
+  ) +
+  theme_minimal(base_size = 12) +
+  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+
+## Tipo de Cambio trimestral en el año 2026
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+# 1. URLs de los 4 trimestres de 2026
+urls <- c(
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_I.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_II.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_III.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_IV.xls"
+)
+
+# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
+procesar_trimestre <- function(url) {
+  tmp <- tempfile(fileext = ".xls")
+  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
+  
+  # Obtener los nombres de todas las hojas (cada hoja es un día)
+  hojas <- excel_sheets(tmp)
+  
+  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
+  datos_trimestre <- map_df(hojas, function(h) {
+    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
+    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
+    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
+    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
+    
+    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
+    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
+    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 31/03/2026" -> "31/03/2026")
+    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
+    
+    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
+  })
+  
+  return(datos_trimestre)
+}
+
+# 2. Consolidar los 4 trimestres en un solo data frame
+df_anual_2026 <- map_df(urls, procesar_trimestre)
+
+# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
+df_grafico <- df_anual_2026 %>%
+  mutate(
+    Trimestre = quarter(Fecha, with_year = TRUE),
+    # Limpiamos y convertimos a numérico por si hay comas
+    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
+  ) %>%
+  group_by(Trimestre, Moneda) %>%
+  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
+  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
+  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
+
+# 4. Crear el gráfico de barras trimestral con ggplot2
+ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
+  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
+  labs(
+    title = "Promedio Trimestral del Tipo de Cambio Oficial (2026)",
+    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
+    x = "Trimestre del Año 2026",
+    y = "Tasa Promedio de Venta (Bs.)",
+    fill = "Divisa"
+  ) +
+  theme_minimal(base_size = 12) +
+  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+
 ## Liquidez Monetaria en los años 2024 y 2025
 
 ```{r Liquidez Monetaria, echo=FALSE, message=FALSE}
