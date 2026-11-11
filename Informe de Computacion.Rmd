@@ -1,12 +1,12 @@
 ---
-title: "La evolución y las causas de la inflación en Venezuela durante el período 2024-2026"
+title: "Evolución y Causas de la Inflación en Venezuela Durante el Período 2024-2026"
 author: |
   **Autores:** \
     Sofia Figueroa V-33.069.836\
     
-    Valentina Larez \
+    Valentina Larez V-32.865.081\
     
-    Siul Meneses \
+    Siul Meneses V-32.502.785\
     
     Angely Veliz V-30.166.305\
     \ 
@@ -39,28 +39,29 @@ body {
 </style>
 
 # Resúmen
-  En el presente informe se realiza un análisis comparativo sobre el impacto acerca de la evolución en la inflación y devaluación de la moneda nacional en Venezuela durante el período comprendido entre 2024 y 2026. el estudio examina la transición desde un esquema de relativa contención cambiaria en 2024 hasta el repunte inflacionario y la aceleración de la depreciación del bolívar resgistrado en 2025. Asímismo, evalúa el impacto de los factores coyunturales y choques imprevistos ocurridos a lo largo de 2026 (específicamente los sucesos del 3 de enero y el evento del 24 de junio) sobre la volatilidad diaria de la tasa de cambio oficial (Bs/USD) y su transmisión directa a los precios al consumo aplicando técnicas de estadística descrptiva y visualización de datos con R. 
+  En el presente informe se realiza un análisis comparativo sobre el impacto acerca de la evolución en la inflación y devaluación de la moneda nacional en Venezuela durante el período comprendido entre 2024 y 2026. El estudio examina su comportamiento desde un esquema de relativa contención cambiaria en 2024, hasta el repunte inflacionario y aceleración de la depreciación del bolívar resgistrado en 2025. Asímismo, evalúa el impacto de choques conyunturales ocurridos a lo largo de 2026 sobre la volatilidad diaria de la tasa de cambio oficial (Bs/USD) y como se refleja directamente en los precios del mercado venezolano, aplicando técnicas de estadística descrptiva y visualización de datos con R. 
 
 # Introducción 
-  El comportamiento de la economía venezolana durante el trienio 2024-2026 representa un escenario de alto interés cuantitativo para el análisis macroeconómico, caracterizado por la constante interacción entre el tipo de cambio nominal y el índice de precios al consumidor. Tras un período de relativa contención cambiaria durante el año 2024 sustentado en el anclaje del dólar oficial, el sistema monetario enfrentó una marcada aceleración de la depreciación a lo largo del 2025. Este deterioro progresivo de la moneda nacional redujo el margen de maniobra de la política monetaria e incrementó la vulnerabilidad del mercado interno ante distorciones operativas y variaciones en la liquidez. 
+  El comportamiento de la economía venezolana durante el período 2024-2026 representa un escenario de alto interés cuantitativo para el análisis macroeconómico, caracterizado por la constante interacción entre el tipo de cambio nominal y el índice de precios al consumidor. Tras un período de relativa contención cambiaria durante el año 2024 sustentado en el anclaje del dólar oficial, el sistema monetario enfrentó una marcada aceleración de la depreciación a lo largo del 2025. Este deterioro progresivo de la moneda nacional redujo el margen de maniobra de la política monetaria e incrementó la vulnerabilidad del mercado interno ante distorsiones operativas y variaciones en la liquidez. 
   
-  En el transcurso del año 2026, la dinámica inflacionaria y cambiaria se vió expuesta a choques conyunturales de diversa índole, destacando los eventos de disrupción institucional registrado el 3 de enero y el fenómeno natural del 24 de junio. Dichos acontecimientos alteraron la prima de riesgo y aceleraron el ritmo de aumento diario de la divisa estadounidense frente al bolívar, impulsando la transmisión de costos hacia los bienes de consumo final. Por consiguiente, la presente investigación analiza la evolución de la inflación y la devaluación en este período, evaluando la magnitud de los incrementos cambiarios y la incidencia de las perturbaciones coyunturales sobre la estabilidad socioeconómica del país.
+  En el transcurso del año 2026, la dinámica inflacionaria y cambiaria se vió expuesta a choques conyunturales de diversa índole, destacando los eventos de disrupción institucional registrado el 3 de enero y el fenómeno natural del 24 de junio. Dichos acontecimientos alteraron la prima de riesgo y aceleraron el ritmo de aumento diario de la divisa estadounidense frente al bolívar, lo que provocó un aumento inmediato en los precios de los bienes y productos que consume la población. Por consiguiente, la presente investigación analiza la evolución de la inflación y la devaluación en este período, tomando en cuenta la magnitud de los incrementos cambiarios y la incidencia de las perturbaciones coyunturales sobre la estabilidad socioeconómica del país.
 
 # Capítulo 1: Planteamiento del Problema
-  A lo largo de la historia, Venezuela ha sido un país con una economía compleja, dinámica y muy difícil de replicar debido a la interdependencia que existe entre las variables que la conforman. En 2024, se intentaba sostener artificialmente una tasa de cambio baja, a una ruptura inflacionaria y cambiaria en 2025, culminando en un 2026 sumamente volátil donde la moneda nacional ha perdido más de la mitad de su valor en períodos muy cortos, golpeando de manera severa el costo de la canasta básica (que requiere cientos de dólares mensuales) mientras la gran mayoría de la población sobrevive con ingresos minimos pulverizados.
+  A lo largo de la historia, Venezuela ha sido un país con una economía compleja, dinámica y muy difícil de replicar debido a la interdependencia que existe entre las variables que la conforman. En 2024, se intentaba sostener artificialmente una tasa de cambio baja, a una ruptura inflacionaria y cambiaria en 2025, culminando en un 2026 sumamente volátil donde la moneda nacional ha perdido más de la mitad de su valor en períodos muy cortos, golpeando de manera severa el costo de la canasta básica mientras la gran mayoría de la población sobrevive con ingresos minimos pulverizados.
   
-  A pesar de los anuncios gubernamentales sobre recuperación económica, la persistencia de altas tasas de inflación afecta directamente el acceso a bienes y servicios básicos. Tras las eleciones presidenciales y los eventos siguientes, el Banco Central de Venezuela redujo sus ventas de divisas al mercado, causando una depreciación del bolívar. Asímismo, eventos ocurridos en 2026 como la extraditación de Nicolás Maduro Moros el 3 de enero y el devastador sismo doble ocurrido el 24 de junio de ese mismo año, con un impacto economico estimado en mas de 14.900 millones de dólares, el sistema económico venezolano y la gestión del Banco Central de Venezuela entraron en una fase de extrema tensión y reevaluación.
+  A pesar de los anuncios gubernamentales sobre recuperación económica, la persistencia de altas tasas de inflación afecta directamente el acceso a bienes y servicios básicos. Tras las eleciones presidenciales y los eventos siguientes, el Banco Central de Venezuela redujo sus ventas de divisas al mercado, causando una depreciación del bolívar. Asímismo, eventos ocurridos en 2026 como la extraditación de Nicolás Maduro Moros el 3 de enero y el devastador sismo doble ocurrido el 24 de junio de ese mismo año, con un impacto economico estimado en más de 14.900 millones de dólares, el sistema económico venezolano y la gestión del Banco Central de Venezuela entraron en una fase de extrema tensión y reevaluación.
   
-  Por lo anteriormente planteado se realiza la siguiente pregunta de investigación: ¿De qué manera influyeron la devaluación del bolívar y los sucesos coyunturales del 3 de enero y el 24 de junio de 2026 en el incremento de la inflación en Venezuela durante el período 2024-2026.
+  Este incremento exponencial del endeudamiento y la consecuente pérdida de credibilidad financiera no solo restringieron la capacidad de maniobra del Banco Central de Venezuela para intervenir en el mercado de divisas, sino que aceleraron la depreciación del bolívar y su posterior impacto en la inflación. Por consiguiente, ante esta compleja realidad socioeconómica, surge la siguiente pregunta de investigación: ¿De qué manera influyeron la devaluación del bolívar y los sucesos coyunturales del 3 de enero y el 24 de junio de 2026 en el incremento de la inflación en Venezuela durante el período 2024-2026?
 
 ## Justificación 
-  Por lo tanto, la justificiación de este trabajo de investigación reside en la necesidad de determinar el impacto del bolívar frente al dólar debido a que afecta de manera directa el poder adquisitivo, la capacidad de consumo de las familias, la estructura de costos de los emprendimientos y las empresas locales. Comprender el ritmo de depreciación diaria proporciona herramientas conceptuales a la sociedad y a los administradores para evaluar el deterioro del ingreso real y la pérdida de valor de la moneda nacional en la vida cotidiana.
+  La justificación de este trtabajo de investigación tiene peso teórico, metodológico y social para futuras investigaciones en economías sujetas a inflaciones persistentes y dolarización de facto. Al evaluar el impacto de distorsiones financieras, choques políticos y eventos adversos sobre la estabilidad monetaria, el trabajo aporta evidencia empírica respecto a la validez de la paridad del poder adquisitivo y la teoría de las expectativas racionales en contextos de alta volatilidad.
   
-  Desde el punto de vista académico la realización de este informe significa un aporte para otros investigadores dado que cuenta con una metodología simple y replicable con el uso de herramientas de fácil manejo y acceso, siendo la principal R Markdown. 
+  Asimismo, desde una perspectiva de relevancia social y documental, el presente estudio se justifica ante el profundo vacío de información oficial y la opacidad estadística institucional que ha caracterizado al Estado venezolano en los últimos años respecto a las cifras macroeconómicas reales. Ante la ausencia de boletines periódicos, transparentes y actualizados por parte de los entes competentes, esta investigación recopila, contrasta y analiza datos dispersos provenientes de fuentes alternativas y del mercado, ofreciendo un registro crítico y necesario que visibiliza la verdadera magnitud de la crisis inflacionaria y cambiaria reciente.
+
 
 ## Objetivos
 ### Objetivo General
-  Analizar el imcremento de la inflación y la devaluación de la moneda nacional en Venezuela durante el período 2024-2026
+  Analizar el incremento de la inflación y devaluación de la moneda nacional en Venezuela durante el período 2024-2026
 
 ### Objetivos Específicos 
 - Identificar las tasas de inflación anuales y mensuales reportadas por el Banco Central de Venezuela en el período de estudio.
@@ -81,11 +82,11 @@ body {
   Para entender la dinámica inflacionaria y cambiaria en Venezuela durante el período 2024-2026, es indispensable basar el estudio en los principales ejes teóricos de la macroeconomía. Estos fundamentos ayudan a explicar la relación causal entre las variables monetarias, los choques externos y el deterioro del poder adquisitivo de la población. 
 
 ## Bases Teóricas
-**Teoría de la Paridad del Poder Adqusitivo (PPA):** Este principio económico dice que el tipo de cambio entre dos monedas debe reflejar proporcionalmente las diferencias entre sus tasas de inflacion interna. En el contexto venezolano, cuando la inflación interna es persistente y más alta que la de sus socios comerciales, el bolívar sufre una depreciación continua. Esta devaluacion es necesaria para equilibrar la pérdida de poder adquisitivo frente al dolar estadounidense, lo que explica la correlación directa entre el aumento de precios internos y la caída del valor del bolívar en el trienio 2024-2026.
+ En primer lugar, se emplea la **Teoría de la Paridad del Poder Adqusitivo (PPA):** Este principio postula que el tipo de cambio entre dos monedas debe reflejar de manera proporcional las diferencias entre sus respectivas tasas de inflación interna. En consecuencia, al registrarse una inflación interna persistentemente superior a la de los socios comerciales, la moneda nacional experimenta una depreciación continua orientada a compensar la pérdida de su capacidad de compra frente a la divisa de referencia.
 
-**Teoría del Mecanismo de Transmisión Cambiaria (Pass-Through):** Esta premisa explica la velocidad y magnitud respecto al tipo de cambio nominal reflejado en el índice de Precios al Consumidor (IPC). Debido a la alta dependencia de productos importados, repuestos e insumos dolarizados en la economía venezolana, cualquier devaluación del bolívar se refleja casi de inmediato en los costos de reposición, comercializacion y venta de los bienes de consumo final. Este mecanismo es clave para entender cómo los eventos de 2025 y 2026 aceleraron la inflación en la canasta básica.
+ En segundo lugar, se incorpora la **Teoría del Mecanismo de Transmisión Cambiaria (Pass-Through):** Esta premisa describe la velocidad y la magnitud con la que una variación en el tipo de cambio nominal se traslada directamente hacia el Índice de Precios al Consumidor (IPC). Por consiguiente, debido a la alta dependencia de productos importados e insumos dolarizados en la economía venezolana, cualquier devaluación del bolívar se traslada de manera casi inmediata a los costos de reposición, comercialización y venta de los bienes de consumo final.
 
-**Teoría de las Expectativas Relacionales y Cobertura de Riesgo:** Este enfoque sostiene que los agente económicos (comerciantes, empresarios y consumidores) fijan sus precios e imponen primas de protección anticipando escenarios de inestabilidad y volatilidad. En Venezuela, ante disrupciones institucionales o desastres naturales (3 de enero y el 24 de junio de 2026), los mercados aumentan de forma preventiva sus margenes cambiarios para proteger su capital. Así es como las expectativas negativas aceleran directamente la inflación, incluso antes de que los efectos reales de los choques se manifiesten en la economía. 
+ En tercer lugar, se integra la **Teoría de las Expectativas Relacionales y Cobertura de Riesgo:** Dicho enfoque sostiene que los agentes económicos fijan sus precios e imponen primas de protección anticipando escenarios de inestabilidad y volatilidad. Por esta razón, ante acontecimientos de disrupción o incertidumbre, los mercados incrementan preventivamente sus márgenes cambiarios para preservar su capital, transformando las expectativas negativas en una aceleración directa de la inflación 
 
 ### Conceptos Operativos Claves:
   A partir de estas directivas teóricas, se definen los conceptos operativos que guiarán la presente investigación: 
@@ -96,14 +97,18 @@ body {
 
 - **Dolarización de facto:** Es el uso amplio e informal del dólar por la población para guardar valor y para el intercambio comercial diario, como defensa ante la pérdida de valor del bolívar.
 
-- **Choque coyuntural:** Evento inesperado de carácter político, social o natural (ejemplo, los sismos del 24 de junio de 2026) que cambia de forma abrupta la prima de riesgo del país y distorciona las variables macroeconómicas. 
+- **Choque coyuntural:** Evento inesperado de carácter político, social o natural (ejemplo, los sismos del 24 de junio de 2026) que cambia de forma abrupta la prima de riesgo del país y distorsiona las variables macroeconómicas. 
 
 - **Macroeconomía:** Es un estudio del comportamiento de los indicadores globales de una economía, como el empleo, la renta nacional, inversión, consumo, precios, salarios y costos, entre otros. Sirve para observar tendencias y relaciones entre las variables. 
+
+- **Tipo de cambio nominal:** Es la cantidad de bolívares necesarios para adquirir una unidad de divisa extranjera (la cotización oficial o paralela).
+
+- **Volatilidad Cambiaria:** Medida estadística de la dispersión de los rendimientos o de las fluctuaciones diarias de la tasa de cambio (Bs/USD) en un período determinado.
 
 # Capítulo 3: Marco Metodológico
 
 ## Enfoque de la Investigación
-La presente investigación se desarrolla bajo un enfoque cuantitativo, en tanto se fundamenta en la recolección, organización y análisis de datos numéricos provenientes de fuentes oficiales (tasas de inflación del BCV y cotizaciones diarias de la tasa de cambio Bs/USD). A partir de estos datos se busca medir la magnitud de la devaluación, describir el comportamiento de los precios al consumidor y establecer comparaciones entre los subperíodos 2024, 2025 y 2026, así como evaluar el efecto de los eventos coyunturales sobre la volatilidad cambiaria.
+  La presente investigación se desarrolla bajo un enfoque cuantitativo, en tanto se fundamenta en la recolección, organización y análisis de datos numéricos provenientes de fuentes oficiales (tasas de inflación del BCV y cotizaciones diarias de la tasa de cambio Bs/USD). A partir de estos datos se busca medir la magnitud de la devaluación, describir el comportamiento de los precios al consumidor y establecer comparaciones entre los subperíodos 2024, 2025 y 2026, así como evaluar el efecto de los eventos coyunturales sobre la volatilidad cambiaria.
 
 ## Tipo y Diseño de la Investigación
 
@@ -163,35 +168,151 @@ El análisis se estructura en tres niveles:
 
 # Capítulo 4: Análisis de Resultados
 
-## Liquidez Monetaria en los años 2024 y 2025
-```{r librerias cap 4, include=FALSE}
-#Carga de librerias necesarias
-library(dplyr)
-library(readxl)
+A continuación se presentan los resultados del análisis descriptivo de la inflación mensual y la devaluación del bolívar durante el período de estudio. Los datos fueron organizados y graficados mediante el lenguaje R.
+
+## Inflación mensual 2026
+
+```{r inflacion, echo=FALSE, fig.width=8, fig.height=5}
+datos_inflacion <- data.frame(
+  Mes = c("Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep"),
+  Inflacion = c(32.6, 14.6, 13.1, 10.6, 6.3, 13.8, 19.9, 8.9, 8.4),
+  Fecha = as.Date(c("2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01",
+                    "2026-05-01", "2026-06-01", "2026-07-01", "2026-08-01", "2026-09-01"))
+)
+
+ggplot(datos_inflacion, aes(x = reorder(Mes, Fecha), y = Inflacion)) +
+  geom_col(fill = "steelblue", color = "black", alpha = 0.8) +
+  geom_text(aes(label = paste0(Inflacion, "%")), vjust = -0.5, size = 4) +
+  labs(
+    title = "Evolución de la Inflación Mensual en Venezuela (2026)",
+    subtitle = "Se observa un repunte en junio-julio, coincidiendo con el sismo del 24 de junio",
+    x = "Mes",
+    y = "Inflación Mensual (%)",
+    caption = "Fuente: BCV (datos reportados por Bloomberg Línea)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    plot.subtitle = element_text(hjust = 0.5)
+  )
 ```
 
-```{r}
-# 1. Desactivar la notación científica
-options(scipen = 999)
+## Depreciación del bolívar frente al dólar
 
-url_completa <- paste0("https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/liquidez_monetaria_anual.xls")
+```{r devaluacion, echo=FALSE, fig.width=8, fig.height=5}
+datos_cambio_completo <- data.frame(
+  Periodo = c("Inicio 2025", "Jul 2026", "Ago 2026"),
+  Tasa = c(52.02, 744.763, 793.004)
+)
 
-# 2. Descargar de forma segura a un archivo temporal
-temp_file <- tempfile(fileext = ".xls")
-download.file(url_completa, destfile = temp_file, mode = "wb")
+ggplot(datos_cambio_completo, aes(x = Periodo, y = Tasa, group = 1)) +
+  geom_line(color = "darkred", size = 1.2) +
+  geom_point(color = "darkred", size = 3) +
+  geom_text(aes(label = round(Tasa, 2)), vjust = -1, size = 4) +
+  labs(
+    title = "Depreciación del Bolívar frente al Dólar (Bs/USD)",
+    subtitle = "La tasa oficial se multiplicó por más de 14 en año y medio",
+    x = "",
+    y = "Bolívares por Dólar (Bs/USD)",
+    caption = "Fuente: BCV / CEIC Data / AFP"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    plot.subtitle = element_text(hjust = 0.5)
+  )
+```
 
-# 3. Leer la primera hoja saltando los títulos superiores (las primeras 5 filas)
-tabla_cruda <- read_excel(temp_file, sheet = 1, skip = 4)
+## Comparación entre inflación y tipo de cambio
 
-# 4. Seleccionar las primeras 3 columnas (Descripción, 2025 y 2024) y limpiar filas vacías
-tabla_limpia <- tabla_cruda %>%
-  select(1, 2, 3) %>%
-  # Darles nombres limpios a las columnas
-  rename(DESCRIPCIÓN = 1, AÑO_2025 = 2, AÑO_2024 = 3) %>%
+```{r comparativa, echo=FALSE, fig.width=8, fig.height=5}
+datos_comparativos <- data.frame(
+  Mes = c("Jul 2026", "Ago 2026"),
+  Inflacion = c(19.9, 8.9),
+  Tasa_Cambio = c(744.763, 793.004)
+)
+
+escala <- max(datos_comparativos$Tasa_Cambio) / max(datos_comparativos$Inflacion)
+
+ggplot(datos_comparativos, aes(x = Mes)) +
+  geom_col(aes(y = Inflacion), fill = "steelblue", alpha = 0.6, width = 0.4) +
+  geom_line(aes(y = Tasa_Cambio / escala, group = 1), color = "darkred", size = 1.5) +
+  geom_point(aes(y = Tasa_Cambio / escala), color = "darkred", size = 3) +
+  scale_y_continuous(
+    name = "Inflación Mensual (%)",
+    sec.axis = sec_axis(~ . * escala, name = "Tasa de Cambio (Bs/USD)")
+  ) +
+  labs(
+    title = "Inflación vs. Tipo de Cambio (Jul-Ago 2026)",
+    subtitle = "La devaluación acompaña el repunte inflacionario",
+    x = "",
+    caption = "Fuente: BCV / CEIC Data"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    axis.title.y.right = element_text(color = "darkred"),
+    axis.text.y.right = element_text(color = "darkred")
+  )
+```
+
+
+## Liquidez Monetaria en los años 2024 y 2025
+
+```{r Liquidez Monetaria, echo=FALSE, message=FALSE}
+library(dplyr)
+library(readxl)
+library(knitr)
+
+# --- 1. Descargar y procesar la tabla de 2024 y 2025 ---
+url_24_25 <- "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/liquidez_monetaria_anual.xls"
+tmp_24_25 <- tempfile(fileext = ".xls")
+download.file(url_24_25, destfile = tmp_24_25, mode = "wb")
+
+# Invertimos el orden de las columnas para que 2024 quede de primero y 2025 de segundo
+tabla_24_25 <- read_excel(tmp_24_25, sheet = 1, skip = 4) %>%
+  select(1, 3, 2) %>% 
+  rename(DESCRIPCIÓN = 1, AÑO_2024 = 2, AÑO_2025 = 3) %>%
   slice(1:15)
 
-# 5. Ver el resultado final de tus tres columnas
-kable(tabla_limpia, format = "markdown")
+# --- 2. Descargar y procesar el archivo de 2026 (forzando lectura para conservar decimales) ---
+url_2026 <- "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/liquidez_monetaria_mensual.xls" 
+tmp_2026 <- tempfile(fileext = ".xls")
+download.file(url_2026, destfile = tmp_2026, mode = "wb")
+
+tabla_2026 <- read_excel(tmp_2026, sheet = 1, skip = 4, col_types = "text") %>%
+  select(1, 5) %>%                              
+  rename(DESCRIPCIÓN = 1, AÑO_2026 = 2) %>%     
+  slice(1:15)
+
+# --- 3. Unir las tablas ---
+tabla_unificada <- left_join(tabla_24_25, tabla_2026, by = "DESCRIPCIÓN")
+
+# --- 4. Filtrar solo las filas requeridas y ordenar columnas cronológicamente ---
+filas_deseadas <- c(
+  "Monedas y Billetes (1)", 
+  "Dinero (M1)", 
+  "Liquidez Monetaria (M2)", 
+  "Liquidez Ampliada (M3)"
+)
+
+tabla_final <- tabla_unificada %>%
+  filter(DESCRIPCIÓN %in% filas_deseadas) %>%
+  mutate(
+    # Convertimos a numérico reemplazando comas por puntos si las hubiera
+    AÑO_2024 = as.numeric(gsub(",", ".", AÑO_2024)),
+    AÑO_2025 = as.numeric(gsub(",", ".", AÑO_2025)),
+    AÑO_2026 = as.numeric(gsub(",", ".", AÑO_2026)),
+    
+    # Formateamos para que muestren siempre 4 decimales fijos (puedes cambiar el 4 por los que prefieras)
+    AÑO_2024 = sprintf("%.4f", AÑO_2024),
+    AÑO_2025 = sprintf("%.4f", AÑO_2025),
+    AÑO_2026 = sprintf("%.4f", AÑO_2026)
+  ) %>%
+  select(DESCRIPCIÓN, AÑO_2024, AÑO_2025, AÑO_2026)
+
+# --- 5. Mostrar la tabla final limpia en el informe ---
+kable(tabla_final, format = "markdown")
 ```
 
  En 2024, la gestión del Banco Central de Venezuela (BCV), logró frenar temporalmente la inflación gracias a una política contractiva basada en la contención de la liquidez, un alto encaje legal y la venta de divisas para estabilizar el tipo de cambio oficial. Sin embargo, esto trajo aspectos negativos como la asfixia del crédito bancario, una severa depreciación de la moneda hacia el cierre del año (cuando el dólar oficial superó los 52 bolívares) y la interrupción en la publicación oportuna de estadísticas oficiales, dejando a la economía con desequilibrios cambiarios y una alta erosión del poder adquisitivo. 
@@ -207,12 +328,29 @@ kable(tabla_limpia, format = "markdown")
 
 # Capítulo 5: Conclusiones y Recomendaciones
 
+##Conclusiones
+
+  La investigación evidencia una profunda desconexión entre la contención oficial y la realidad macroeconómica venezolana. La estrategia del Banco Central de Venezuela en 2024, basada en el anclaje cambiario y la restricción de liquidez, frenó temporalmente la inflación pero acumuló distorsiones que detonaron una depreciación acelerada a finales de 2025 y volatilidad extrema en 2026. Estos hallazgos confirman la plena vigencia de la Paridad del Poder Adquisitivo y del efecto pass-through: en una economía dolarizada de facto y altamente dependiente de las importaciones, el alza del dólar se traslada casi de inmediato a los costos de reposición y al Índice de Precios al Consumidor.
+
+  Por otro lado, la brecha entre los informes del BCV y las estimaciones independientes reflejó un severo sesgo informativo institucional. Mientras las cifras oficiales mostraban un escenario controlado, las fuentes secundarias revelaron pasivos externos cercanos a los $240.000 millones en 2026 y la pérdida de capacidad del emisor para intervenir en el mercado. Esta opacidad agravó el impacto de los choques coyunturales del 3 de enero y 24 de junio de 2026, destruyendo la credibilidad del bolívar y actuando por sí misma como un factor agregador de especulación, volatilidad cambiaria e inflación.
+
+##Recomendaciones
+
+- **Al público en general**
+  Ante la pérdida del bolívar como reserva de valor y el rápido traspaso de la devaluación a los bienes básicos, se recomienda a las familias diversificar ingresos y administrar la liquidez con cautela. Las decisiones de ahorro y consumo deben guiarse por la inflación real y el costo de la canasta básica, evitando endeudarse en moneda nacional a tasas variables y presupuestando contingencias ante eventuales choques cambiarios.
+
+- **A futuros investigadores y a la comunidad académica**
+ Se sugiere a la academia perfeccionar metodologías cuantitativas en código abierto (como R) para reconstruir y auditar series de tiempo en entornos de opacidad estadística. Ante la falta de datos oficiales, los investigadores deben fortalecer la recolección de datos primarios y el contraste con fuentes independientes. Asimismo, ampliar el período de recolección de datos.
+
 
 # Apéndice A: Anexo A
 
 
 # Referencias Bibliográficas
  https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/liquidez_monetaria_anual.xls
+ https://www.bcv.org.ve/sites/default/files/indicadores_sector_monetario/liquidez_monetaria_anual.xls
+ https://www.bcv.org.ve/sites/default/files/indicadores_sector_monetario/liquidez_monetaria_mensual.xls
+ https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/liquidez_monetaria_mensual.xls
 
 
 
