@@ -476,7 +476,7 @@ ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Mone
 ```
 
 
-## Liquidez Monetaria en los años 2024 y 2025
+## Liquidez Monetaria en los años 2024, 2025 y 2026
 
 ```{r Liquidez Monetaria, echo=FALSE, message=FALSE}
 library(dplyr)
