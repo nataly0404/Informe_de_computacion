@@ -429,10 +429,10 @@ ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Mone
 
 *La diferencia nominal entre el Euro y el Dólar se amplía de manera muy notoria; mientras que en el 2024 la separación era de unos pocos bolívares, en el 2025 rondaba los 35-40 Bs, para el cuarto trimestre de 2026 la diferencia entre ambas monedas supera los 100 Bs por unidad. La relación porcentual entre ambas monedas se conserva de manera estricta reflejando el comportamiento del mercado internacional de EUR/USD.*
 
-# Diagnóstico de valores nulos
+### Diagnóstico de valores nulos
 sum(is.na(datos_inflacion))
 
-# Detección de outliers con Boxplot
+### Detección de outliers con Boxplot
 boxplot(datos_inflacion$inflacion_mensual, main="Detección de Outliers")
 
 
