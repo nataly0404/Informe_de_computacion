@@ -502,8 +502,8 @@ ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Mone
 
 	**Dólar:** *Arranca con creces, ubicado alrededor de los 400 Bs, apreciando un salto pronunciado en la pendiente de crecimiento en el tercer trimestre alcanzando la zona de los 780 Bs y para el cuarto trimestre superando los 900 Bs.*
 	**Euro:** *El ritmo de la devaluación trimestral mantiene un impulso constante, comenzando el año entre los 460 Bs,  para el segundo trimestre supera holgadamente los 890 Bs y superando la barrera de los 1.000 Bs en el ultimo trimestre.* 
-	
-	*La diferencia nominal entre el Euro y el Dólar se amplía de manera muy notoria: Mientras que en el 2024 la separación era de unos pocos bolívares, en el 2025 rondaba los 35-40 Bs, para el cuarto trimestre de 2026 la diferencia entre ambas monedas supera los 100 Bs por unidad. La relación porcentual entre ambas monedas se conserva de manera estricta reflejando el comportamiento del mercado internacional de EUR/USD.*
+
+*La diferencia nominal entre el Euro y el Dólar se amplía de manera muy notoria; mientras que en el 2024 la separación era de unos pocos bolívares, en el 2025 rondaba los 35-40 Bs, para el cuarto trimestre de 2026 la diferencia entre ambas monedas supera los 100 Bs por unidad. La relación porcentual entre ambas monedas se conserva de manera estricta reflejando el comportamiento del mercado internacional de EUR/USD.*
 
 
 ## Liquidez Monetaria en los años 2024, 2025 y 2026
@@ -595,9 +595,6 @@ Los promedios trimestrales de venta de divisas (tanto para el dólar como para e
 
 - **A futuros investigadores y a la comunidad académica**
  Se sugiere a la academia perfeccionar metodologías cuantitativas en código abierto (como R) para reconstruir y auditar series de tiempo en entornos de opacidad estadística. Ante la falta de datos oficiales, los investigadores deben fortalecer la recolección de datos primarios y el contraste con fuentes independientes. Asimismo, ampliar el período de recolección de datos.
-
-
-# Apéndice A: Anexo A
 
 
 # Referencias Bibliográficas
