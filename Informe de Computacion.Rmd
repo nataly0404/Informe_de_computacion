@@ -1,5 +1,5 @@
 ---
-title: "Evolución y Causas de la Inflación en Venezuela Durante el Período 2024-2026"
+title: "Incremento de la inflación y devaluación de la moneda nacional en Venezuela durante el período 2024-2026"
 author: |
   **Autores:** \
     Sofia Figueroa V-33.069.836\
@@ -107,6 +107,7 @@ body {
 
 # Capítulo 3: Marco Metodológico
 
+
 ## Enfoque de la Investigación
   La presente investigación se desarrolla bajo un enfoque cuantitativo, en tanto se fundamenta en la recolección, organización y análisis de datos numéricos provenientes de fuentes oficiales (tasas de inflación del BCV y cotizaciones diarias de la tasa de cambio Bs/USD). A partir de estos datos se busca medir la magnitud de la devaluación, describir el comportamiento de los precios al consumidor y establecer comparaciones entre los subperíodos 2024, 2025 y 2026, así como evaluar el efecto de los eventos coyunturales sobre la volatilidad cambiaria.
 
@@ -121,6 +122,17 @@ El diseño es no experimental, longitudinal y retrospectivo:
 - **Retrospectivo:** los datos corresponden a hechos ya ocurridos durante el período 2024-2026.
 
 ## Población y Muestra
+| Variable              | Columna en R      | Tipo de dato en R | Justificación                     |
+|-----------------------|-------------------|-------------------|-----------------------------------|
+| Fecha                 | fecha             | Date              | Serie temporal diaria/mensual     |
+| Inflación mensual (%) | inflacion_mensual | numeric (double)  | Valor continuo porcentual         |
+| Tasa de cambio Bs/USD | tasa_cambio       | numeric (double)  | Cotización continua               |
+| Año                   | anio              | integer / factor  | Categórico para agrupar           |
+| Trimestre             | trimestre         | factor            | Categoría ordinal (2024.1, ...)   |
+| Mes                   | mes               | factor            | Categoría nominal (Ene–Dic)       |
+| Evento coyuntural     | evento            | character / factor| Texto: "3-ene", "24-jun", "ninguno"|
+| Divisa                | divisa            | factor            | "Dólar" / "Euro"                  |
+| Liquidez (M1/M2/M3)   | m1, m2, m3        | numeric (double)  | Montos monetarios                 |
 
 **Población:** el conjunto de registros mensuales de inflación publicados por el BCV y las cotizaciones diarias de la tasa de cambio oficial (Bs/USD) correspondientes al período 2024-2026.
 
@@ -166,11 +178,263 @@ El análisis se estructura en tres niveles:
 1. **Análisis descriptivo univariado:** medidas de tendencia central (media, mediana), dispersión (desviación estándar, rango) y tasas de variación de la inflación y del tipo de cambio.
 2. **Análisis comparativo:** contraste entre subperíodos (2024 vs. 2025 vs. 2026) y entre momentos previos y posteriores a los eventos del 3 de enero y el 24 de junio de 2026, mediante variaciones porcentuales y promedios móviles.
 3. **Análisis de relación:** estimación de la correlación entre la devaluación del bolívar y la inflación, así como representación gráfica conjunta de ambas series para observar su comportamiento sincrónico.
+## 5.4 Técnicas e Instrumentos de Recolección de Datos
 
+La conexión a la nube se realizó mediante el paquete `httr` y `readxl`, 
+descargando las series desde el repositorio GitHub del equipo a un archivo 
+temporal y leyéndolas con `read_excel()`. El código completo se detalla en el 
+Anexo A.
 
 # Capítulo 4: Análisis de Resultados
 
 A continuación se presentan los resultados del análisis descriptivo de la inflación mensual y la devaluación del bolívar durante el período de estudio. Los datos fueron organizados y graficados mediante el lenguaje R.
+
+
+## Tipo de Cambio trimestral en el año 2024
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+# 1. URLs de los 4 trimestres de 2024
+urls <- c(
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_I.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_II.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_III.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_IV.xls"
+)
+
+# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
+procesar_trimestre <- function(url) {
+  tmp <- tempfile(fileext = ".xls")
+  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
+  
+  # Obtener los nombres de todas las hojas (cada hoja es un día)
+  hojas <- excel_sheets(tmp)
+  
+  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
+  datos_trimestre <- map_df(hojas, function(h) {
+    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
+    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
+    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
+    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
+    
+    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
+    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
+    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 27/03/2024" -> "27/03/2024")
+    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
+    
+    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
+  })
+  
+  return(datos_trimestre)
+}
+
+# 2. Consolidar los 4 trimestres en un solo data frame
+df_anual_2024 <- map_df(urls, procesar_trimestre)
+
+# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
+df_grafico <- df_anual_2024 %>%
+  mutate(
+    Trimestre = quarter(Fecha, with_year = TRUE),
+    # Limpiamos y convertimos a numérico por si hay comas
+    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
+  ) %>%
+  group_by(Trimestre, Moneda) %>%
+  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
+  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
+  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
+
+# 4. Crear el gráfico de barras trimestral con ggplot2
+ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
+  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
+  labs(
+    title = "Promedio Trimestral del Tipo de Cambio Oficial (2024)",
+    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
+    x = "Trimestre del Año 2024",
+    y = "Tasa Promedio de Venta (Bs.)",
+    fill = "Divisa"
+  ) +
+  theme_minimal(base_size = 12) +
+  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+*Se observa estabilidad en los primeros tres trimestres del año, ambas divisas mantuvieron una cotización prácticamente plana con variaciones mínimas:*
+
+	**Dólar:** *Se ubicó alrededor de los 36,2 y 36,6 Bs durante los primeros nueve meses.*
+	**Euro:** *Se mantuvo cerca de los 39,2 y 40,2 Bs en el mismo período.*
+
+*Al cierre del año se rompe la estabilidad cambiaria y se observa un incremento en ambas monedas. El dólar supera los 44Bs y el euro se ubica alrededor de los 47,5 Bs. La diferencia promedio entre ambas monedas se mantiene proporcionalmente estable a lo largo del año, alrededor de 3 a 3,5 Bs de diferencia en los tres primeros trimestres, indicando también el deslizamiento del bolívar en el último trimestre y la afectación entre ambas monedas.* 
+
+
+## Tipo de Cambio trimestral en el año 2025
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+# 1. URLs de los 4 trimestres de 2025
+urls <- c(
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_I.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_II.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_III.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_IV.xls"
+)
+
+# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
+procesar_trimestre <- function(url) {
+  tmp <- tempfile(fileext = ".xls")
+  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
+  
+  # Obtener los nombres de todas las hojas (cada hoja es un día)
+  hojas <- excel_sheets(tmp)
+  
+  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
+  datos_trimestre <- map_df(hojas, function(h) {
+    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
+    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
+    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
+    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
+    
+    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
+    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
+    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 31/03/2025" -> "31/03/2025")
+    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
+    
+    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
+  })
+  
+  return(datos_trimestre)
+}
+
+# 2. Consolidar los 4 trimestres en un solo data frame
+df_anual_2025 <- map_df(urls, procesar_trimestre)
+
+# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
+df_grafico <- df_anual_2025 %>%
+  mutate(
+    Trimestre = quarter(Fecha, with_year = TRUE),
+    # Limpiamos y convertimos a numérico por si hay comas
+    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
+  ) %>%
+  group_by(Trimestre, Moneda) %>%
+  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
+  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
+  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
+
+# 4. Crear el gráfico de barras trimestral con ggplot2
+ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
+  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
+  labs(
+    title = "Promedio Trimestral del Tipo de Cambio Oficial (2025)",
+    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
+    x = "Trimestre del Año 2025",
+    y = "Tasa Promedio de Venta (Bs.)",
+    fill = "Divisa"
+  ) +
+  theme_minimal(base_size = 12) +
+  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+*En esta grafica se puede evidenciar un cambio radical respecto al año anterior, se abandona el anclaje cambiario y se entra en una dinámica de depreciación acelerada y continua trimestre tas trimestre.* 
+
+	**Dólar:** *Arranca un incremento sostenido superando los 90 en el segundo trimestre hasta llegar a los 240 Bs en el último trimestre.*
+	**Euro:** *Se observa un incremento que rompe la barrera nominal que se ensancha progresivamente debido al efecto multiplicador de la depreciación, llegando hasta los 275 Bs.*
+
+*A pesar del aumento en bolívares, la relación porcentual entre el Euro y el Dólar se mantiene estable entre un 6% y un 16% por encima del Dólar, reflejando la paridad internacional EUR/USD. Esta grafica demuestra que durante este período el tipo de cambio dejó de actuar como ancla nominal para convertirse en el principal mecanismo de transmisión inflacionaria. La velocidad de desplazamiento del Bolívar obligó a una indexación casi inmediata de los precios internos en la economía.* 
+
+
+## Tipo de Cambio trimestral en el año 2026
+
+```{r, echo=TRUE, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(readxl)
+library(lubridate)
+
+# 1. URLs de los 4 trimestres de 2026
+urls <- c(
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_I.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_II.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_III.xls",
+  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_IV.xls"
+)
+
+# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
+procesar_trimestre <- function(url) {
+  tmp <- tempfile(fileext = ".xls")
+  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
+  
+  # Obtener los nombres de todas las hojas (cada hoja es un día)
+  hojas <- excel_sheets(tmp)
+  
+  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
+  datos_trimestre <- map_df(hojas, function(h) {
+    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
+    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
+    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
+    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
+    
+    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
+    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
+    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 31/03/2026" -> "31/03/2026")
+    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
+    
+    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
+  })
+  
+  return(datos_trimestre)
+}
+
+# 2. Consolidar los 4 trimestres en un solo data frame
+df_anual_2026 <- map_df(urls, procesar_trimestre)
+
+# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
+df_grafico <- df_anual_2026 %>%
+  mutate(
+    Trimestre = quarter(Fecha, with_year = TRUE),
+    # Limpiamos y convertimos a numérico por si hay comas
+    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
+  ) %>%
+  group_by(Trimestre, Moneda) %>%
+  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
+  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
+  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
+
+# 4. Crear el gráfico de barras trimestral con ggplot2
+ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
+  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
+  labs(
+    title = "Promedio Trimestral del Tipo de Cambio Oficial (2026)",
+    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
+    x = "Trimestre del Año 2026",
+    y = "Tasa Promedio de Venta (Bs.)",
+    fill = "Divisa"
+  ) +
+  theme_minimal(base_size = 12) +
+  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
+  theme(plot.title = element_text(face = "bold", hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5))
+```
+
+*La magnitud del cambio nominal se dispara drásticamente en comparación con los años anteriores, situando las cotizaciones promedio por encima de los cientos de bolívares por dólar y euro.* 
+
+	**Dólar:** *Arranca con creces, ubicado alrededor de los 400 Bs, apreciando un salto pronunciado en la pendiente de crecimiento en el tercer trimestre alcanzando la zona de los 780 Bs y para el cuarto trimestre superando los 900 Bs.*
+	**Euro:** *El ritmo de la devaluación trimestral mantiene un impulso constante, comenzando el año entre los 460 Bs,  para el segundo trimestre supera holgadamente los 890 Bs y superando la barrera de los 1.000 Bs en el ultimo trimestre.* 
+
+*La diferencia nominal entre el Euro y el Dólar se amplía de manera muy notoria; mientras que en el 2024 la separación era de unos pocos bolívares, en el 2025 rondaba los 35-40 Bs, para el cuarto trimestre de 2026 la diferencia entre ambas monedas supera los 100 Bs por unidad. La relación porcentual entre ambas monedas se conserva de manera estricta reflejando el comportamiento del mercado internacional de EUR/USD.*
+
+# Diagnóstico de valores nulos
+sum(is.na(datos_inflacion))
+
+# Detección de outliers con Boxplot
+boxplot(datos_inflacion$inflacion_mensual, main="Detección de Outliers")
+
 
 ## Inflación mensual 2026
 
@@ -264,251 +528,13 @@ ggplot(datos_comparativos, aes(x = Mes)) +
 ```
 **Análisis:**
 Al superponer la inflación mensual y la tasa de cambio entre julio y agosto de 2026, se visualiza una correspondencia directa entre ambas variables. El repunte inflacionario de julio va de la mano con el incremento en la cotización del dólar, lo que corrobora la fuerte dependencia que tiene el sistema de precios venezolano respecto a las fluctuaciones del tipo de cambio oficial.
-
-
-## Tipo de Cambio trimestral en el año 2024
-
-```{r, echo=FALSE, message=FALSE, warning=FALSE}
-library(tidyverse)
-library(readxl)
-library(lubridate)
-
-# 1. URLs de los 4 trimestres de 2024
-urls <- c(
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_I.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_II.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_III.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_IV.xls"
-)
-
-# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
-procesar_trimestre <- function(url) {
-  tmp <- tempfile(fileext = ".xls")
-  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
-  
-  # Obtener los nombres de todas las hojas (cada hoja es un día)
-  hojas <- excel_sheets(tmp)
-  
-  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
-  datos_trimestre <- map_df(hojas, function(h) {
-    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
-    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
-    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
-    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
-    
-    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
-    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
-    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 27/03/2024" -> "27/03/2024")
-    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
-    
-    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
-  })
-  
-  return(datos_trimestre)
-}
-
-# 2. Consolidar los 4 trimestres en un solo data frame
-df_anual_2024 <- map_df(urls, procesar_trimestre)
-
-# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
-df_grafico <- df_anual_2024 %>%
-  mutate(
-    Trimestre = quarter(Fecha, with_year = TRUE),
-    # Limpiamos y convertimos a numérico por si hay comas
-    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
-  ) %>%
-  group_by(Trimestre, Moneda) %>%
-  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
-  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
-  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
-
-# 4. Crear el gráfico de barras trimestral con ggplot2
-ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
-  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
-  labs(
-    title = "Promedio Trimestral del Tipo de Cambio Oficial (2024)",
-    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
-    x = "Trimestre del Año 2024",
-    y = "Tasa Promedio de Venta (Bs.)",
-    fill = "Divisa"
-  ) +
-  theme_minimal(base_size = 12) +
-  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5),
-        plot.subtitle = element_text(hjust = 0.5))
-```
-
-*Se observa estabilidad en los primeros tres trimestres del año, ambas divisas mantuvieron una cotización prácticamente plana con variaciones mínimas:*
-
-	**Dólar:** *Se ubicó alrededor de los 36,2 y 36,6 Bs durante los primeros nueve meses.*
-	**Euro:** *Se mantuvo cerca de los 39,2 y 40,2 Bs en el mismo período.*
-
-*Al cierre del año se rompe la estabilidad cambiaria y se observa un incremento en ambas monedas. El dólar supera los 44Bs y el euro se ubica alrededor de los 47,5 Bs. La diferencia promedio entre ambas monedas se mantiene proporcionalmente estable a lo largo del año, alrededor de 3 a 3,5 Bs de diferencia en los tres primeros trimestres, indicando también el deslizamiento del bolívar en el último trimestre y la afectación entre ambas monedas.* 
-
-
-## Tipo de Cambio trimestral en el año 2025
-
-```{r, echo=FALSE, message=FALSE, warning=FALSE}
-library(tidyverse)
-library(readxl)
-library(lubridate)
-
-# 1. URLs de los 4 trimestres de 2025
-urls <- c(
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_I.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_II.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_III.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_IV.xls"
-)
-
-# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
-procesar_trimestre <- function(url) {
-  tmp <- tempfile(fileext = ".xls")
-  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
-  
-  # Obtener los nombres de todas las hojas (cada hoja es un día)
-  hojas <- excel_sheets(tmp)
-  
-  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
-  datos_trimestre <- map_df(hojas, function(h) {
-    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
-    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
-    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
-    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
-    
-    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
-    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
-    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 31/03/2025" -> "31/03/2025")
-    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
-    
-    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
-  })
-  
-  return(datos_trimestre)
-}
-
-# 2. Consolidar los 4 trimestres en un solo data frame
-df_anual_2025 <- map_df(urls, procesar_trimestre)
-
-# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
-df_grafico <- df_anual_2025 %>%
-  mutate(
-    Trimestre = quarter(Fecha, with_year = TRUE),
-    # Limpiamos y convertimos a numérico por si hay comas
-    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
-  ) %>%
-  group_by(Trimestre, Moneda) %>%
-  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
-  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
-  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
-
-# 4. Crear el gráfico de barras trimestral con ggplot2
-ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
-  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
-  labs(
-    title = "Promedio Trimestral del Tipo de Cambio Oficial (2025)",
-    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
-    x = "Trimestre del Año 2025",
-    y = "Tasa Promedio de Venta (Bs.)",
-    fill = "Divisa"
-  ) +
-  theme_minimal(base_size = 12) +
-  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5),
-        plot.subtitle = element_text(hjust = 0.5))
-```
-
-*En esta grafica se puede evidenciar un cambio radical respecto al año anterior, se abandona el anclaje cambiario y se entra en una dinámica de depreciación acelerada y continua trimestre tas trimestre.* 
-
-	**Dólar:** *Arranca un incremento sostenido superando los 90 en el segundo trimestre hasta llegar a los 240 Bs en el último trimestre.*
-	**Euro:** *Se observa un incremento que rompe la barrera nominal que se ensancha progresivamente debido al efecto multiplicador de la depreciación, llegando hasta los 275 Bs.*
-
-*A pesar del aumento en bolívares, la relación porcentual entre el Euro y el Dólar se mantiene estable entre un 6% y un 16% por encima del Dólar, reflejando la paridad internacional EUR/USD. Esta grafica demuestra que durante este período el tipo de cambio dejó de actuar como ancla nominal para convertirse en el principal mecanismo de transmisión inflacionaria. La velocidad de desplazamiento del Bolívar obligó a una indexación casi inmediata de los precios internos en la economía.* 
-
-
-## Tipo de Cambio trimestral en el año 2026
-
-```{r, echo=FALSE, message=FALSE, warning=FALSE}
-library(tidyverse)
-library(readxl)
-library(lubridate)
-
-# 1. URLs de los 4 trimestres de 2026
-urls <- c(
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_I.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_II.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_III.xls",
-  "https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_IV.xls"
-)
-
-# Función para procesar un archivo y extraer de todas sus hojas las filas 11 y 15
-procesar_trimestre <- function(url) {
-  tmp <- tempfile(fileext = ".xls")
-  download.file(url, destfile = tmp, mode = "wb", quiet = TRUE)
-  
-  # Obtener los nombres de todas las hojas (cada hoja es un día)
-  hojas <- excel_sheets(tmp)
-  
-  # Leer las filas 11 y 15 de cada hoja asegurando que lea columnas B, C, F, G (índices 2, 3, 6, 7)
-  datos_trimestre <- map_df(hojas, function(h) {
-    df <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B11:G15")
-    # Nos interesan estrictamente la fila 1 (que es la 11 del Excel: EUR) y la fila 5 (que es la 15: USD)
-    df_filtrado <- df[c(1, 5), c(1, 2, 5, 6)] # Columnas B, C, F, G relativas al rango
-    colnames(df_filtrado) <- c("Moneda", "Compra_USD", "Compra_BS", "Venta_BS")
-    
-    # Extraer la fecha desde la celda B5 de la hoja (según tu captura, la fecha está en B5)
-    fecha_val <- read_excel(tmp, sheet = h, col_names = FALSE, range = "B5:B5", na = "")
-    # Limpiamos el texto de la fecha (ej: "Fecha Operacion: 31/03/2026" -> "31/03/2026")
-    fecha_texto <- sub(".*:\\s*", "", as.character(fecha_val[1, 1]))
-    
-    df_filtrado %>% mutate(Fecha = dmy(fecha_texto))
-  })
-  
-  return(datos_trimestre)
-}
-
-# 2. Consolidar los 4 trimestres en un solo data frame
-df_anual_2026 <- map_df(urls, procesar_trimestre)
-
-# 3. Preparar los datos para el gráfico trimestral (promediando la tasa de venta o compra por trimestre)
-df_grafico <- df_anual_2026 %>%
-  mutate(
-    Trimestre = quarter(Fecha, with_year = TRUE),
-    # Limpiamos y convertimos a numérico por si hay comas
-    Venta_BS = as.numeric(gsub(",", ".", Venta_BS))
-  ) %>%
-  group_by(Trimestre, Moneda) %>%
-  summarise(Promedio_Venta = mean(Venta_BS, na.rm = TRUE), .groups = "drop") %>%
-  # Limpiar nombre de la moneda para que quede limpio en la leyenda ("EUR" y "USD")
-  mutate(Moneda = if_else(grepl("EUR", Moneda), "Euro", "Dólar"))
-
-# 4. Crear el gráfico de barras trimestral con ggplot2
-ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Moneda)) +
-  geom_col(position = "dodge", alpha = 0.85, width = 0.6) +
-  labs(
-    title = "Promedio Trimestral del Tipo de Cambio Oficial (2026)",
-    subtitle = "Valor de venta en Bolívares frente al Euro y Dólar",
-    x = "Trimestre del Año 2026",
-    y = "Tasa Promedio de Venta (Bs.)",
-    fill = "Divisa"
-  ) +
-  theme_minimal(base_size = 12) +
-  scale_fill_manual(values = c("#1f77b4", "#ff7f0e")) +
-  theme(plot.title = element_text(face = "bold", hjust = 0.5),
-        plot.subtitle = element_text(hjust = 0.5))
-```
-
-*La magnitud del cambio nominal se dispara drásticamente en comparación con los años anteriores, situando las cotizaciones promedio por encima de los cientos de bolívares por dólar y euro.* 
-
-	**Dólar:** *Arranca con creces, ubicado alrededor de los 400 Bs, apreciando un salto pronunciado en la pendiente de crecimiento en el tercer trimestre alcanzando la zona de los 780 Bs y para el cuarto trimestre superando los 900 Bs.*
-	**Euro:** *El ritmo de la devaluación trimestral mantiene un impulso constante, comenzando el año entre los 460 Bs,  para el segundo trimestre supera holgadamente los 890 Bs y superando la barrera de los 1.000 Bs en el ultimo trimestre.* 
-
-*La diferencia nominal entre el Euro y el Dólar se amplía de manera muy notoria; mientras que en el 2024 la separación era de unos pocos bolívares, en el 2025 rondaba los 35-40 Bs, para el cuarto trimestre de 2026 la diferencia entre ambas monedas supera los 100 Bs por unidad. La relación porcentual entre ambas monedas se conserva de manera estricta reflejando el comportamiento del mercado internacional de EUR/USD.*
+correlacion <- cor(datos_2026$inflacion_mensual, datos_2026$tasa_cambio, method = "pearson")
+print(correlacion)
 
 
 ## Liquidez Monetaria en los años 2024, 2025 y 2026
 
-```{r Liquidez Monetaria, echo=FALSE, message=FALSE}
+```{r Liquidez Monetaria, echo=TRUE, message=FALSE}
 library(dplyr)
 library(readxl)
 library(knitr)
@@ -610,3 +636,22 @@ Los promedios trimestrales de venta de divisas (tanto para el dólar como para e
  https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_IV.xls
 
 
+# Anexo A: Código R de conexión y carga de datos
+
+```{r conexion, echo=TRUE, message=FALSE, warning=FALSE, eval=FALSE}
+library(readxl)
+library(httr)
+library(tidyverse)
+library(lubridate)
+
+# Conexión directa a URL cruda de GitHub (NO archivo local)
+url_liquidez <- "https://raw.githubusercontent.com/nataly0404/tipo-de-cambio/main/liquidez_monetaria_anual.xls"
+
+# Descarga a archivo temporal (readxl no acepta URLs directamente)
+temp_xls <- tempfile(fileext = ".xls")
+GET(url_liquidez, write_disk(temp_xls, overwrite = TRUE))
+
+# Lectura del archivo temporal
+liquidez <- read_excel(temp_xls)
+glimpse(liquidez)
+```
