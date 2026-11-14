@@ -158,6 +158,8 @@ El procesamiento y análisis se realiza mediante el lenguaje R y el entorno RStu
 - **ggplot2:** para la construcción de gráficos de series temporales, diagramas de barras y visualizaciones comparativas.
 - **knitr:** para la integración del código, los resultados y el texto en un documento reproducible.
 - **readxl:** importar y leer archivos de Excel en forma de un marco de datos.
+- **lubridate:** su función principal y única es facilitar y simplificar al máximo el manejo de fechas y horas.
+- **tidyverse:** es un conjunto de librerías diseñadas para trabajar bajo la misma filosofía y gramática, que agrupa las herramientas más potentes y modernas para la ciencia de datos.
 
 El análisis se estructura en tres niveles:
 
@@ -196,6 +198,8 @@ ggplot(datos_inflacion, aes(x = reorder(Mes, Fecha), y = Inflacion)) +
     plot.subtitle = element_text(hjust = 0.5)
   )
 ```
+**Análisis:**
+El comportamiento de la inflación mensual durante el año 2026 muestra una tendencia fluctuante. Se observa un pico importante en los meses de junio (13.8%) y julio (19.9%), los cuales coinciden con el periodo de mayor presión cambiaria y el evento sísmico reportado a mediados de año. A partir de agosto, la variación mensual desciende significativamente hasta ubicarse en 8.4% en septiembre, reflejando una desaceleración temporal en el ritmo de crecimiento de los precios.
 
 ## Depreciación del bolívar frente al dólar
 
@@ -222,6 +226,8 @@ ggplot(datos_cambio_completo, aes(x = Periodo, y = Tasa, group = 1)) +
     plot.subtitle = element_text(hjust = 0.5)
   )
 ```
+**Análisis:**
+La gráfica de la tasa oficial del tipo de cambio (Bs/USD) evidencia una marcada tendencia alcista a lo largo del periodo analizado. La cotización pasó de aproximadamente 52.02 bolívares por dólar al inicio de 2025 a superar los 793 bolívares en agosto de 2026. Esto demuestra numéricamente una fuerte depreciación de la moneda nacional, multiplicando su valor nominal por más de 14 veces en año y medio.
 
 ## Comparación entre inflación y tipo de cambio
 
@@ -254,7 +260,10 @@ ggplot(datos_comparativos, aes(x = Mes)) +
     axis.title.y.right = element_text(color = "darkred"),
     axis.text.y.right = element_text(color = "darkred")
   )
+
 ```
+**Análisis:**
+Al superponer la inflación mensual y la tasa de cambio entre julio y agosto de 2026, se visualiza una correspondencia directa entre ambas variables. El repunte inflacionario de julio va de la mano con el incremento en la cotización del dólar, lo que corrobora la fuerte dependencia que tiene el sistema de precios venezolano respecto a las fluctuaciones del tipo de cambio oficial.
 
 
 ## Tipo de Cambio trimestral en el año 2024
@@ -329,6 +338,13 @@ ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Mone
         plot.subtitle = element_text(hjust = 0.5))
 ```
 
+*Se observa estabilidad en los primeros tres trimestres del año, ambas divisas mantuvieron una cotización prácticamente plana con variaciones mínimas:*
+
+	**Dólar:** *Se ubicó alrededor de los 36,2 y 36,6 Bs durante los primeros nueve meses.*
+	**Euro:** *Se mantuvo cerca de los 39,2 y 40,2 Bs en el mismo período.*
+
+*Al cierre del año se rompe la estabilidad cambiaria y se observa un incremento en ambas monedas. El dólar supera los 44Bs y el euro se ubica alrededor de los 47,5 Bs. La diferencia promedio entre ambas monedas se mantiene proporcionalmente estable a lo largo del año, alrededor de 3 a 3,5 Bs de diferencia en los tres primeros trimestres, indicando también el deslizamiento del bolívar en el último trimestre y la afectación entre ambas monedas.* 
+
 
 ## Tipo de Cambio trimestral en el año 2025
 
@@ -401,6 +417,13 @@ ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Mone
   theme(plot.title = element_text(face = "bold", hjust = 0.5),
         plot.subtitle = element_text(hjust = 0.5))
 ```
+
+*En esta grafica se puede evidenciar un cambio radical respecto al año anterior, se abandona el anclaje cambiario y se entra en una dinámica de depreciación acelerada y continua trimestre tas trimestre.* 
+
+	**Dólar:** *Arranca un incremento sostenido superando los 90 en el segundo trimestre hasta llegar a los 240 Bs en el último trimestre.*
+	**Euro:** *Se observa un incremento que rompe la barrera nominal que se ensancha progresivamente debido al efecto multiplicador de la depreciación, llegando hasta los 275 Bs.*
+
+*A pesar del aumento en bolívares, la relación porcentual entre el Euro y el Dólar se mantiene estable entre un 6% y un 16% por encima del Dólar, reflejando la paridad internacional EUR/USD. Esta grafica demuestra que durante este período el tipo de cambio dejó de actuar como ancla nominal para convertirse en el principal mecanismo de transmisión inflacionaria. La velocidad de desplazamiento del Bolívar obligó a una indexación casi inmediata de los precios internos en la economía.* 
 
 
 ## Tipo de Cambio trimestral en el año 2026
@@ -475,6 +498,13 @@ ggplot(df_grafico, aes(x = as.factor(Trimestre), y = Promedio_Venta, fill = Mone
         plot.subtitle = element_text(hjust = 0.5))
 ```
 
+*La magnitud del cambio nominal se dispara drásticamente en comparación con los años anteriores, situando las cotizaciones promedio por encima de los cientos de bolívares por dólar y euro.* 
+
+	**Dólar:** *Arranca con creces, ubicado alrededor de los 400 Bs, apreciando un salto pronunciado en la pendiente de crecimiento en el tercer trimestre alcanzando la zona de los 780 Bs y para el cuarto trimestre superando los 900 Bs.*
+	**Euro:** *El ritmo de la devaluación trimestral mantiene un impulso constante, comenzando el año entre los 460 Bs,  para el segundo trimestre supera holgadamente los 890 Bs y superando la barrera de los 1.000 Bs en el ultimo trimestre.* 
+	
+	*La diferencia nominal entre el Euro y el Dólar se amplía de manera muy notoria: Mientras que en el 2024 la separación era de unos pocos bolívares, en el 2025 rondaba los 35-40 Bs, para el cuarto trimestre de 2026 la diferencia entre ambas monedas supera los 100 Bs por unidad. La relación porcentual entre ambas monedas se conserva de manera estricta reflejando el comportamiento del mercado internacional de EUR/USD.*
+
 
 ## Liquidez Monetaria en los años 2024, 2025 y 2026
 
@@ -534,6 +564,11 @@ tabla_final <- tabla_unificada %>%
 kable(tabla_final, format = "markdown")
 ```
 
+*El circulante físico se multiplica exponencialmente año con año, reflejo de la necesidad de mayor emisión de efectivo para compensar el alza nominal de los precios* *El vertiginoso crecimiento de la liquidez monetaria sin un respaldo de producción interna ni demanda real de bolívares genera un exceso de circulante que presiona directamente sobre la demanda de divisas, impulsando la depreciación del tipo de cambio oficial y alimentando el ciclo inflacionario.* 
+
+**Análisis:**
+Los promedios trimestrales de venta de divisas (tanto para el dólar como para el euro) reflejan un incremento constante y sostenido trimestre tras trimestre. Las barras evidencian que la brecha de crecimiento de la tasa oficial se acelera de manera más agresiva al entrar en el año 2026, validando la pérdida de poder adquisitivo del bolívar en el mediano plazo.
+
  En 2024, la gestión del Banco Central de Venezuela (BCV), logró frenar temporalmente la inflación gracias a una política contractiva basada en la contención de la liquidez, un alto encaje legal y la venta de divisas para estabilizar el tipo de cambio oficial. Sin embargo, esto trajo aspectos negativos como la asfixia del crédito bancario, una severa depreciación de la moneda hacia el cierre del año (cuando el dólar oficial superó los 52 bolívares) y la interrupción en la publicación oportuna de estadísticas oficiales, dejando a la economía con desequilibrios cambiarios y una alta erosión del poder adquisitivo. 
   
   Dado el abundante flujo de dolares en el mercado, las personas y las empresas no tenían necesidad de salir a comprarlos de manera desesperada, esto logró que el precio del dólar oficial se mantuvo fijo entre 36 y 37 bolívares durante casi todo ese año, funcionando como un “freno de mano” con el fin de mantener la estabilidad de precios. 
@@ -570,6 +605,11 @@ kable(tabla_final, format = "markdown")
  https://www.bcv.org.ve/sites/default/files/indicadores_sector_monetario/liquidez_monetaria_anual.xls
  https://www.bcv.org.ve/sites/default/files/indicadores_sector_monetario/liquidez_monetaria_mensual.xls
  https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/liquidez_monetaria_mensual.xls
-
+ https://www.bcv.org.ve/sites/default/files/EstadisticasGeneral/2_1_2d26_smc.xls
+ https://www.bcv.org.ve/sites/default/files/EstadisticasGeneral/2_1_2d25_smc.xls
+ https://www.bcv.org.ve/sites/default/files/EstadisticasGeneral/2_1_2d24_smc.xls
+ https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2024_IV.xls
+ https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2025_IV.xls
+ https://github.com/nataly0404/tipo-de-cambio/raw/refs/heads/main/BCV_2026_IV.xls
 
 
